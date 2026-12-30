@@ -1,0 +1,3 @@
+#pragma once
+
+#include "typeids/sc2_@SC2_VERSION@_typeenums.h"

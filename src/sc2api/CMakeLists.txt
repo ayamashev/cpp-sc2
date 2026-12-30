@@ -1,9 +1,10 @@
 # Inject sources specific for particular version of the game client
-file(WRITE "sc2_typeenums.h"
-"#pragma once
-
-#include \"typeids/sc2_${SC2_VERSION}_typeenums.h\"
-"
+# NOTE: configure_file() leaves the header untouched if its content is the same,
+# so running CMake again doesn't recompile everything that includes it.
+configure_file(
+    "${CMAKE_CURRENT_SOURCE_DIR}/sc2_typeenums.h.in"
+    "${CMAKE_CURRENT_SOURCE_DIR}/sc2_typeenums.h"
+    @ONLY
 )
 
 set(sc2api_sources
