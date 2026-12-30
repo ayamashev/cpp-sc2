@@ -96,6 +96,9 @@ struct Ports {
     PortSet server_ports;
     std::vector<PortSet> client_ports;
     int shared_port;
+    //! IP address of the player who creates the game. Every player has to set it to play over a network.
+    //! If empty, all players are expected on the same machine.
+    std::string host_ip;
 
     Ports() : shared_port(-1) {
     }
