@@ -123,7 +123,10 @@ static void CallOnStep(Agent* a) {
     ControlInterface* control = a->Control();
     if (!control->IsInGame()) {
         a->OnGameEnd();
-        control->RequestLeaveGame();  // Only for multiplayer.
+        // A single player game may have been restarted in OnGameEnd().
+        if (control->IsMultiplayer()) {
+            control->RequestLeaveGame();
+        }
         return;
     }
 
@@ -362,7 +365,10 @@ void CoordinatorImp::StepAgentsRealtime() {
 
         if (!control->IsInGame()) {
             a->OnGameEnd();
-            a->Control()->RequestLeaveGame();  // Only for multiplayer.
+            // A single player game may have been restarted in OnGameEnd().
+            if (control->IsMultiplayer()) {
+                control->RequestLeaveGame();
+            }
             return;
         }
     };

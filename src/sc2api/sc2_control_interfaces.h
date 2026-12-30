@@ -27,8 +27,12 @@ public:
                                  bool raw_affects_selection = false) = 0;
     virtual bool WaitJoinGame() = 0;
 
+    //! Leaves the current game, even if it has already ended. Wait for the response before sending other requests.
+    //! Always leave a game before the same game process joins a multiplayer game, otherwise it may crash.
     virtual bool RequestLeaveGame() = 0;
     virtual bool PollLeaveGame() = 0;
+    //! \return True if the last game was joined as a multiplayer game, i.e. with valid ports.
+    virtual bool IsMultiplayer() const = 0;
 
     virtual bool Step(int count = 1) = 0;
     virtual bool WaitStep() = 0;

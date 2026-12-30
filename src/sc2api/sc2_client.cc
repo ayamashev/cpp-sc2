@@ -1438,6 +1438,7 @@ public:
 
     bool RequestLeaveGame() override;
     bool PollLeaveGame() override;
+    bool IsMultiplayer() const override;
 
     bool Step(int count = 1) override;
     bool WaitStep() override;
@@ -1793,21 +1794,22 @@ bool ControlImp::RequestJoinGame(PlayerSetup setup, const InterfaceSettings& set
 }
 
 bool ControlImp::RequestLeaveGame() {
-    if (!is_multiplayer_) {
-        return false;
-    }
-
     GameRequestPtr request = proto_.MakeRequest();
     request->mutable_leave_game();
     return proto_.SendRequest(request);
 }
 
-bool ControlImp::PollLeaveGame() {
-    if (!is_multiplayer_) {
-        return false;
-    }
+bool ControlImp::IsMultiplayer() const {
+    return is_multiplayer_;
+}
 
+bool ControlImp::PollLeaveGame() {
     if (proto_.GetResponsePending() != SC2APIProtocol::Response::kLeaveGame) {
+        if (!is_multiplayer_) {
+            // An ended single player game is not left automatically, it can still be restarted.
+            return GetLastStatus() == SC2APIProtocol::Status::launched;
+        }
+
         // If not in a game, then it is in the end state trying to leave the game.
         ErrorIf(HasResponsePending(), ClientError::ResponseNotConsumed);
         return !IsInGame();
