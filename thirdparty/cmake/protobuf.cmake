@@ -20,9 +20,12 @@ FetchContent_MakeAvailable(protobuf)
 set(protobuf_targets libprotobuf libprotobuf-lite libprotoc protoc)
 
 foreach (target IN LISTS protobuf_targets)
-    if (TARGET ${target})
-        set_target_properties(${target} PROPERTIES FOLDER contrib)
+    # libprotoc and protoc don't exist if protobuf_BUILD_PROTOC_BINARIES is OFF.
+    if (NOT TARGET ${target})
+        continue()
     endif ()
+
+    set_target_properties(${target} PROPERTIES FOLDER contrib)
 
     if (MSVC)
         target_compile_options(${target} PRIVATE /W0)
