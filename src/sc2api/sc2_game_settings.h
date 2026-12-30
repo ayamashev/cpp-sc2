@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -85,6 +87,18 @@ struct InterfaceSettings {
     FeatureLayerSettings feature_layer_settings;
     bool use_render;
     RenderSettings render_settings;
+};
+
+//! Optional settings for creating a game.
+struct CreateGameOptions {
+    //! Reveals the whole map to all players. It takes effect shortly after the game starts,
+    //! so the first observations may still be limited by the fog.
+    bool disable_fog = false;
+    //! Seed of the pseudo-random generator. If not set, the game chooses one.
+    std::optional<uint32_t> random_seed;
+    //! Content of an .SC2Map file. If not empty, the game uses it instead of loading the map by its name.
+    //! The name is only stored in the replay then.
+    std::string map_data;
 };
 
 //! Settings for starting a game.

@@ -1429,7 +1429,8 @@ public:
 
     virtual bool RemoteSaveMap(const void* data, int data_size, std::string remote_path) override;
     bool Connect(const std::string& address, int port, int timeout_ms) override;
-    bool CreateGame(const std::string& map_name, const std::vector<PlayerSetup>& players, bool realtime) override;
+    bool CreateGame(const std::string& map_name, const std::vector<PlayerSetup>& players, bool realtime,
+                    const CreateGameOptions& options = CreateGameOptions()) override;
 
     bool RequestJoinGame(PlayerSetup setup, const InterfaceSettings& settings, const Ports& ports = Ports(),
                          bool raw_affects_selection = false) override;
@@ -1625,10 +1626,17 @@ void ControlImp::ResolveMap(const std::string& map_name, SC2APIProtocol::Request
     local_map->set_map_path(map_name);
 }
 
-bool ControlImp::CreateGame(const std::string& map_name, const std::vector<PlayerSetup>& players, bool realtime) {
+bool ControlImp::CreateGame(const std::string& map_name, const std::vector<PlayerSetup>& players, bool realtime,
+                            const CreateGameOptions& options) {
     GameRequestPtr request = proto_.MakeRequest();
     SC2APIProtocol::RequestCreateGame* request_create_game = request->mutable_create_game();
-    ResolveMap(map_name, request_create_game);
+    if (options.map_data.empty()) {
+        ResolveMap(map_name, request_create_game);
+    } else {
+        SC2APIProtocol::LocalMap* local_map = request_create_game->mutable_local_map();
+        local_map->set_map_path(map_name);
+        local_map->set_map_data(options.map_data);
+    }
     for (const PlayerSetup& setup : players) {
         SC2APIProtocol::PlayerSetup* playerSetup = request_create_game->add_player_setup();
         playerSetup->set_type(SC2APIProtocol::PlayerType(setup.type));
@@ -1639,6 +1647,12 @@ bool ControlImp::CreateGame(const std::string& map_name, const std::vector<Playe
     }
 
     request_create_game->set_realtime(realtime);
+    if (options.disable_fog) {
+        request_create_game->set_disable_fog(true);
+    }
+    if (options.random_seed) {
+        request_create_game->set_random_seed(*options.random_seed);
+    }
 
     if (!proto_.SendRequest(request)) {
         return false;
@@ -1731,6 +1745,10 @@ bool ControlImp::RequestJoinGame(PlayerSetup setup, const InterfaceSettings& set
             SC2APIProtocol::PortSet* client_port = request_join_game->add_client_ports();
             client_port->set_game_port(client_ports.game_port);
             client_port->set_base_port(client_ports.base_port);
+        }
+
+        if (!ports.host_ip.empty()) {
+            request_join_game->set_host_ip(ports.host_ip);
         }
     }
 
