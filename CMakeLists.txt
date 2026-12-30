@@ -69,8 +69,10 @@ if (MSVC)
     # Setup MSVC parallelized builds.
     add_compile_options(/MP)
 
-    # Use statically linked runtime.
-    set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded$<$<CONFIG:Debug>:Debug>)
+    # Use statically linked runtime unless another one is requested.
+    if (NOT CMAKE_MSVC_RUNTIME_LIBRARY)
+        set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded$<$<CONFIG:Debug>:Debug>)
+    endif ()
 endif ()
 
 if (BUILD_API_EXAMPLES)

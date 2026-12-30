@@ -3,6 +3,16 @@ message(STATUS "FetchContent: protobuf")
 set(protobuf_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(protobuf_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 
+# Protobuf and Abseil ignore CMAKE_MSVC_RUNTIME_LIBRARY and have their own switch.
+# All libraries must use the same runtime, otherwise linking fails.
+if (MSVC)
+    if (CMAKE_MSVC_RUNTIME_LIBRARY MATCHES "DLL$")
+        set(protobuf_MSVC_STATIC_RUNTIME OFF CACHE BOOL "" FORCE)
+    else ()
+        set(protobuf_MSVC_STATIC_RUNTIME ON CACHE BOOL "" FORCE)
+    endif ()
+endif ()
+
 # Do not build a target protoc when it cannot run (WSL2 precompiled protos,
 # CMAKE_CROSSCOMPILING) or when the host already supplied one.
 if (WSL2_CROSS_COMPILE OR CMAKE_CROSSCOMPILING OR Protobuf_PROTOC_EXECUTABLE)
