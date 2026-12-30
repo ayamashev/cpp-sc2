@@ -1515,7 +1515,12 @@ ControlImp::ControlImp(Client& client)
 }
 
 ControlImp::~ControlImp() {
-    proto_.Quit();
+    // Close the game only if it was started by this library, otherwise somebody else may still need it.
+    if (pi_.process_id != 0) {
+        proto_.Quit();
+    } else {
+        proto_.Disconnect();
+    }
 }
 
 ProtoInterface& ControlImp::Proto() {

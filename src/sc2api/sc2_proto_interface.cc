@@ -213,6 +213,10 @@ void ProtoInterface::Quit() {
     request->mutable_quit();
     SendRequest(request);
 
+    Disconnect();
+}
+
+void ProtoInterface::Disconnect() {
     // Immediately tear down connection. The callbacks may try to call into objects who are
     // in the process of being destroyed.
     connection_.Disconnect();
