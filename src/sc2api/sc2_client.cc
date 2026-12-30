@@ -1877,9 +1877,9 @@ GameResponsePtr ControlImp::WaitForResponse() {
     // The game application did not responded, the previous request was either not sent or the app is non-responsive.
 
     // Step 1: distinguish between a hang and a crash. Lots of time has elapsed, so if there was a crash
-    // it should have finished by now.
-    assert(pi_.process_id);
-    if (!IsProcessRunning(pi_.process_id)) {
+    // it should have finished by now. Skip the check if the game was not started by this library.
+    const bool is_process_known = pi_.process_id != 0;
+    if (is_process_known && !IsProcessRunning(pi_.process_id)) {
         app_state_ = AppState::crashed;
         std::cout << "Game application has terminated unexpectedly." << std::endl;
         Error(ClientError::SC2AppFailure);
@@ -1915,8 +1915,14 @@ GameResponsePtr ControlImp::WaitForResponse() {
         }
     }
 
-    // The game application has hanged. Try and terminate it.
     app_state_ = AppState::timeout;
+    if (!is_process_known) {
+        // Not our process, so leave it alone.
+        std::cout << "Game application is unresponsive." << std::endl;
+        return response;
+    }
+
+    // The game application has hanged. Try and terminate it.
     for (int i = 0; i < 10 && IsProcessRunning(pi_.process_id); ++i) {
         TerminateProcess(pi_.process_id);
         SleepFor(2000);

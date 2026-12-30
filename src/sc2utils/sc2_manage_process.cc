@@ -434,6 +434,11 @@ bool IsProcessRunning(uint64_t process_id) {
 }
 
 bool TerminateProcess(uint64_t process_id) {
+    // kill(0) would send the signal to every process in our own process group.
+    if (process_id == 0) {
+        return false;
+    }
+
     if (kill(process_id, SIGKILL) == -1) {
         return false;
     }

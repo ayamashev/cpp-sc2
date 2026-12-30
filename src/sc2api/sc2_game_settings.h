@@ -13,8 +13,9 @@ struct ProcessInfo {
     ProcessInfo(const std::string& path, uint64_t id, int port) : process_path(path), process_id(id), port(port) {};
 
     std::string process_path;
-    uint64_t process_id;
-    int port;
+    //! 0 if the process is unknown, e.g. the game was not started by this library.
+    uint64_t process_id = 0;
+    int port = 0;
 };
 
 //! Settings to run the game process.
@@ -110,7 +111,7 @@ struct ReplaySettings {
 //! Game status.
 enum class AppState {
     normal,          // The game application has behaved normally.
-    timeout,         // A timeout has occurred, and the game application was terminated.
+    timeout,         // A timeout has occurred. The game application was terminated if started by this library.
     timeout_zombie,  // A timeout has occurred, but the game application could not be terminated.
     crashed          // A crash has been detected.
 };
