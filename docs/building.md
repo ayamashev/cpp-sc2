@@ -134,6 +134,14 @@ always behind the Windows version. It is possible by specifying the game version
 $ cmake -DSC2_VERSION=4.10.0 ../
 ```
 
+### MSVC runtime library
+
+By default, everything is linked with the static runtime (`/MT`, `/MTd`). If your project uses the DLL runtime
+(`/MD`, `/MDd`), set `CMAKE_MSVC_RUNTIME_LIBRARY`, either on the command line or before adding `cpp-sc2` to your project:
+```bash
+$ cmake -DCMAKE_MSVC_RUNTIME_LIBRARY='MultiThreaded$<$<CONFIG:Debug>:Debug>DLL' ../
+```
+
 ## Troubleshooting
 
 ### Build freezes (Linux or macOS)
