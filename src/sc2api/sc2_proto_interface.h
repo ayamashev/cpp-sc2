@@ -88,7 +88,10 @@ public:
     bool SendRequest(GameRequestPtr& request, bool ignore_pending_requests = false);
     GameResponsePtr WaitForResponseInternal();
     bool PingGame();
+    //! Asks the game to close and disconnects from it.
     void Quit();
+    //! Disconnects from the game but leaves it running.
+    void Disconnect();
     void SetErrorCallback(std::function<void(const std::string& error_str)> error_callback);
     bool PollResponse();
     SC2APIProtocol::Status GetLastStatus() const {
