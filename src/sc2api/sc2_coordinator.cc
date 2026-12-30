@@ -287,21 +287,28 @@ void CoordinatorImp::StartReplay() {
 }
 
 void CoordinatorImp::StepAgents() {
-    auto step_agent = [this](Agent* a) {
+    // Agents that are still playing. Their game may end during this step.
+    std::vector<Agent*> active_agents;
+    for (auto a : agents_) {
         ControlInterface* control = a->Control();
 
         if (control->GetAppState() != AppState::normal) {
-            return;
+            continue;
         }
 
         if (control->PollLeaveGame()) {
-            return;
+            continue;
         }
 
         if (control->IsFinishedGame()) {
-            return;
+            continue;
         }
 
+        active_agents.push_back(a);
+    }
+
+    auto step_agent = [this](Agent* a) {
+        ControlInterface* control = a->Control();
         control->Step(process_settings_.step_size);
         control->WaitStep();
         if (process_settings_.multi_threaded) {
@@ -309,23 +316,24 @@ void CoordinatorImp::StepAgents() {
         }
     };
 
-    if (agents_.size() == 1) {
-        step_agent(agents_.front());
+    if (active_agents.size() == 1) {
+        step_agent(active_agents.front());
     } else {
-        RunParallel(step_agent, agents_);
+        RunParallel(step_agent, active_agents);
     }
 
     if (!process_settings_.multi_threaded) {
-        for (auto a : agents_) {
+        for (auto a : active_agents) {
             if (a->Control()->GetAppState() != AppState::normal) {
                 continue;
             }
 
-            // It is possible to have a pending leave game request here.
-            if (a->Control()->PollLeaveGame()) {
+            // Another agent may have requested to leave the game for everyone in its OnStep().
+            if (a->Control()->HasResponsePending()) {
                 continue;
             }
 
+            // Must be called for a game that has just ended too, it triggers OnGameEnd() and leaves the game.
             CallOnStep(a);
         }
     }
